@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "phantom-drifters-gametest",
+	"version": "1.0.0",
+	"name": "Phantom Drifters game tests",
+	"description": "What the mother eats and leaves, whom a herd turns on and for how long, and that it is kept whole; and its pictures.",
+	"license": "MIT",
+	"environment": "*",
+	"entrypoints": {
+		"fabric-gametest": [
+			"justfatlard.phantom_drifters.Grazing",
+			"justfatlard.phantom_drifters.Temper",
+			"justfatlard.phantom_drifters.Keeping",
+			"justfatlard.phantom_drifters.Cost"
+		],
+		"fabric-client-gametest": [
+			"justfatlard.phantom_drifters.Showcase"
+		]
+	},
+	"depends": {
+		"phantom-drifters-justfatlard": "*",
+		"fabric-gametest-api-v1": "*",
+		"fabric-client-gametest-api-v1": "*"
+	}
+}

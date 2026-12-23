@@ -1,0 +1,36 @@
+{
+	"schemaVersion": 1,
+	"id": "phantom-drifters-justfatlard",
+	"version": "${version}",
+	"name": "Phantom Drifters",
+	"description": "Herds of phantoms wander the outer End round one huge mother, who grazes on the edges of the islands and raises her young",
+	"authors": [
+		"justfatlard"
+	],
+	"contact": {
+		"homepage": "https://github.com/fatlard1993/phantom-drifters",
+		"sources": "https://github.com/fatlard1993/phantom-drifters",
+		"issues": "https://github.com/fatlard1993/phantom-drifters/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/phantom-drifters-justfatlard/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"justfatlard.phantom_drifters.PhantomDrifters"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=${loaderVersion}",
+		"fabric-api": "${fabricApiVersion}",
+		"minecraft": "${minecraftDependency}",
+		"java": ">=25"
+	},
+	"custom": {
+		"modmenu": {
+			"links": {
+				"modmenu.donate": "https://github.com/sponsors/fatlard1993"
+			}
+		}
+	}
+}
