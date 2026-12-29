@@ -11,8 +11,12 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Phantom;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -136,8 +140,22 @@ public final class Drifter extends Phantom {
 
 	@Override
 	protected void dropFromLootTable(ServerLevel level, DamageSource source, boolean playerKilled) {
-		if (mother) dropFromLootTable(level, source, playerKilled, MOTHER_LOOT);
-		else super.dropFromLootTable(level, source, playerKilled);
+		if (!mother) {
+			super.dropFromLootTable(level, source, playerKilled);
+			return;
+		}
+		// She lives over a drop with no bottom, and a scale is not a thing to watch fall down it.
+		Vec3 at = source.getEntity() instanceof LivingEntity killer && !groundUnder(level) ? killer.position() : position();
+		dropFromLootTable(level, source, playerKilled, MOTHER_LOOT, (ItemStack stack) -> {
+			ItemEntity left = new ItemEntity(level, at.x, at.y, at.z, stack, 0, 0, 0);
+			left.setDefaultPickUpDelay();
+			level.addFreshEntity(left);
+		});
+	}
+
+	private boolean groundUnder(ServerLevel level) {
+		Vec3 bottom = new Vec3(getX(), level.getMinY(), getZ());
+		return level.clip(new ClipContext(position(), bottom, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS;
 	}
 
 	/**

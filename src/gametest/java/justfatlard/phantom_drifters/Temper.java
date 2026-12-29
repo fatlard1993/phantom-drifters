@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.Set;
 import justfatlard.pandorical.gametest.ServerSmoke;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -215,8 +217,16 @@ public class Temper {
 		AABB about = AABB.ofSize(at, 300, 300, 300);
 		boolean[] dead = {false};
 		helper.runAfterDelay(20, () -> {
+			// Hers go to whoever killed her, there being nothing under her but the void.
+			BlockPos floor = player.blockPosition().below(2);
+			for (BlockPos p : BlockPos.betweenClosed(floor.offset(-2, 0, -2), floor.offset(2, 0, 2))) end.setBlockAndUpdate(p, Blocks.END_STONE.defaultBlockState());
+			// The islands are wherever this run's seed put them.
+			ground(end, herd.mother(), false);
 			hit(end, herd.mother(), player, 1000);
 			dead[0] = true;
+			List<ItemEntity> scales = end.getEntitiesOfClass(ItemEntity.class, about, item -> item.getItem().is(PhantomScale.ITEM));
+			helper.assertTrue(scales.size() == 1 && scales.getFirst().getItem().getCount() == 1, "she dropped " + scales.size() + " lots of scales");
+			helper.assertTrue(scales.getFirst().distanceTo(player) < 1, "her scale fell into the void, " + scales.getFirst().distanceTo(player) + " blocks from her killer");
 			helper.assertTrue(herd.isOver(), "the herd goes on without her");
 			List<Phantom> left = end.getEntitiesOfClass(Phantom.class, about, p -> p.isAlive() && !(p instanceof Drifter));
 			helper.assertTrue(left.size() == 5, left.size() + " ordinary phantoms are left of her 5 young");
@@ -233,6 +243,51 @@ public class Temper {
 			ServerSmoke.leave(player);
 			Stage.hold(end, at, 6, false);
 		});
+	}
+
+	/** With an island under her, hers fall to it where she died. */
+	@GameTest(maxTicks = 200)
+	public void overLandHersFallWhereSheDied(GameTestHelper helper) {
+		ServerLevel end = Stage.end(helper);
+		Vec3 at = new Vec3(-9000, 180, 3000);
+		Stage.hold(end, at, 6, true);
+		Herd herd = Stage.herd(end, at, 2);
+		ServerPlayer player = Stage.player(helper, "archer", at.add(20, 0, 0));
+		helper.runAfterDelay(20, () -> {
+			Drifter mother = herd.mother();
+			ground(end, mother, true);
+			Vec3 died = mother.position();
+			hit(end, mother, player, 1000);
+			List<ItemEntity> scales = end.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(at, 200, 200, 200), item -> item.getItem().is(PhantomScale.ITEM));
+			helper.assertTrue(scales.size() == 1 && scales.getFirst().position().distanceTo(died) < 1, "over land her scale is not where she died: " + scales);
+			scales.forEach(ItemEntity::discard);
+			end.getEntitiesOfClass(Phantom.class, AABB.ofSize(at, 300, 300, 300), p -> !(p instanceof Drifter)).forEach(Phantom::discard);
+			ServerSmoke.leave(player);
+			Stage.hold(end, at, 6, false);
+			helper.succeed();
+		});
+	}
+
+	/** Nothing at all below the middle of her, or one block ten down. */
+	private static void ground(ServerLevel end, Drifter her, boolean some) {
+		BlockPos under = her.blockPosition();
+		for (int y = end.getMinY(); y <= under.getY(); y++) end.setBlock(under.atY(y), Blocks.AIR.defaultBlockState(), 2);
+		if (some) end.setBlock(under.below(10), Blocks.END_STONE.defaultBlockState(), 2);
+	}
+
+	/** Two, however they are laid out, are an elytra; one is nothing. */
+	@GameTest
+	public void twoScalesAreAnElytra(GameTestHelper helper) {
+		ServerLevel level = helper.getLevel();
+		ItemStack scale = new ItemStack(PhantomScale.ITEM);
+		for (List<ItemStack> laid : List.of(List.of(scale, scale, ItemStack.EMPTY, ItemStack.EMPTY), List.of(scale, ItemStack.EMPTY, ItemStack.EMPTY, scale))) {
+			CraftingInput input = CraftingInput.of(2, 2, laid);
+			ItemStack made = level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, level).map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+			helper.assertTrue(made.is(Items.ELYTRA) && made.getCount() == 1, "two scales make " + made);
+		}
+		CraftingInput one = CraftingInput.of(1, 1, List.of(scale));
+		helper.assertTrue(level.getServer().getRecipeManager().getRecipeFor(RecipeType.CRAFTING, one, level).isEmpty(), "one scale makes something");
+		helper.succeed();
 	}
 
 	private static void hit(ServerLevel end, Drifter one, ServerPlayer player, float damage) {

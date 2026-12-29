@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "phantom-drifters-justfatlard:item/phantom_scale"
+  }
+}

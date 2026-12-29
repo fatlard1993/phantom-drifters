@@ -8,6 +8,18 @@
       "entries": [
         {
           "type": "minecraft:item",
+          "name": "phantom-drifters-justfatlard:phantom_scale"
+        }
+      ],
+      "rolls": 1
+    },
+    {
+      "condition": {
+        "type": "minecraft:killed_by_player"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
           "modifier": [
             {
               "type": "minecraft:set_count",

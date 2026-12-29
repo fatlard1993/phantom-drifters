@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "phantom-drifters-justfatlard:phantom_scale",
+    "phantom-drifters-justfatlard:phantom_scale"
+  ],
+  "result": {
+    "id": "minecraft:elytra",
+    "count": 1
+  }
+}

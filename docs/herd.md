@@ -31,6 +31,8 @@ Her young scatter, and are ordinary phantoms from then on: they hunt, and they d
 ## What they drop
 
 - **A young one**: what any phantom drops, a membrane or none, and more with Looting.
-- **The mother**: 2 to 4 membranes if a player killed her, more with Looting, 8 to 16 End stone, and 20 experience.
+- **The mother**: a phantom scale if a player killed her, one and never more, whatever the Looting. Also 2 to 4 membranes if a player killed her, more with Looting, 8 to 16 End stone, and 20 experience. Killed with nothing but the void under her, she leaves it all at her killer's feet.
 
-That is meant to be worth having and not worth farming. On Normal, somebody a week without sleep meets about 13 phantoms an hour in the Overworld, about 7 membranes. A mother whose young are killed as fast as she has them makes up to 7 an hour, not quite 4 membranes, with the whole herd after you each time. Killing every herd that comes, mother and all, is about 6 membranes an hour.
+Two phantom scales, anywhere in a crafting grid, make an elytra.
+
+That is meant to be worth having and not worth farming. On Normal, somebody a week without sleep meets about 13 phantoms an hour in the Overworld, about 7 membranes. A mother whose young are killed as fast as she has them makes up to 7 an hour, not quite 4 membranes, with the whole herd after you each time. Killing every herd that comes, mother and all, is about 6 membranes an hour, and a scale each half hour to an hour: an elytra for an hour or two of hunting, where an End ship's is there for the finding.

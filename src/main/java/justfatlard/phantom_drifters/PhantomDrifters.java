@@ -20,6 +20,7 @@ public class PhantomDrifters implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		PhantomScale.register();
 		ServerTickEvents.END_LEVEL_TICK.register(level -> {
 			if (level.dimension() == Level.END) Herds.of(level).tick(level);
 		});
