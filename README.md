@@ -11,7 +11,7 @@ Out past the dragon's island, a phantom four times the size of any you have met 
 ## The few things worth knowing
 
 - **They are rare**, and only on the outer islands. A herd comes by after you have been out there a while.
-- **They leave you be.** You can stand among them. Hit any one of them, though, and **the whole herd turns on you, mother and all.**
+- **They leave you be.** You can stand among them. Hit any one of them, though, and **the whole herd turns on you, mother and all.** The young bite. She swoops in and shrieks, and armor does not stop it.
 - **It ends** when you get 72 blocks from where you struck, when a minute passes without another blow, or when you die.
 - **She eats End stone, and nothing else.** She leaves ore where it is, so an edge she has been at is worth a look. She stays away from anything anybody has built.
 - **Kill her and her young scatter** as ordinary phantoms, and ordinary phantoms hunt.

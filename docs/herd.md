@@ -18,7 +18,9 @@ They do not burn, do not despawn, and pay no heed to anybody awake too long. A n
 
 ## If you hit one
 
-All of them come for you, or for whatever else struck one. The young hit as phantoms do. She has 80 health (a phantom has 20), hits for 9 on Normal, and is not knocked about.
+All of them come for you, or for whatever else struck one. The young hit as phantoms do. She has 80 health (a phantom has 20) and is not knocked about.
+
+She does not bite. She swoops to a dozen blocks off, hangs there a second and a half while a shriek builds, and lets it go at you: 3 hearts on Normal, straight through armor and shields, and it throws you back, so mind the edge. You hear it build. Get behind something solid, or more than 20 blocks from her, and it misses.
 
 They let you go when you are 72 blocks from where you last struck, a minute after the last blow, or when you die. They forget it, too, if you leave the End or log out.
 

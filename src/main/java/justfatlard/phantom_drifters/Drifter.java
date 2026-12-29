@@ -1,7 +1,7 @@
 package justfatlard.phantom_drifters;
 
-import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -9,7 +9,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.monster.Phantom;
@@ -28,7 +27,15 @@ public final class Drifter extends Phantom {
 	/** About four times the size of a phantom: each step is 0.15 of one. */
 	static final int MOTHER_SIZE = 20;
 	static final double MOTHER_HEALTH = 80;
-	static final double MOTHER_DAMAGE = 9;
+
+	/** How near she comes to shriek, how long she hangs there first, and how far off it still reaches. */
+	static final double SHRIEK_FROM = 12;
+	static final int SHRIEK_BUILDS = 30;
+	static final double SHRIEK_REACH = 20;
+	/** Less than a bite: it goes through armor. */
+	static final float SHRIEK_DAMAGE = 6;
+	/** Under half of a warden's throw, over a drop with no bottom. */
+	private static final double SHRIEK_THROW = 1;
 	static final ResourceKey<LootTable> MOTHER_LOOT = ResourceKey.create(Registries.LOOT_TABLE, PhantomDrifters.id("entities/mother"));
 
 	/** What is left of a tick's push once vanilla's flight has slowed it, taken back out of every push. */
@@ -43,6 +50,7 @@ public final class Drifter extends Phantom {
 	private double over;
 
 	private boolean swooping;
+	private int untilShriek;
 	private int untilTurn;
 
 	Drifter(ServerLevel level, Herd herd, boolean mother) {
@@ -80,16 +88,6 @@ public final class Drifter extends Phantom {
 	@Override
 	protected void customServerAiStep(ServerLevel level) {
 		herd.fly(level, this);
-	}
-
-	@Override
-	public void onSyncedDataUpdated(EntityDataAccessor<?> accessor) {
-		super.onSyncedDataUpdated(accessor);
-		// Vanilla's damage goes by size, which would have her hit for 26.
-		if (mother) {
-			AttributeInstance damage = getAttribute(Attributes.ATTACK_DAMAGE);
-			if (damage.getBaseValue() != MOTHER_DAMAGE) damage.setBaseValue(MOTHER_DAMAGE);
-		}
 	}
 
 	// The herd is what is saved, and what decides when a body goes.
@@ -191,8 +189,12 @@ public final class Drifter extends Phantom {
 		flyTo(next, Math.min(1, 0.3 + behind * 0.03), 7);
 	}
 
-	/** Circles over whoever hurt the herd and comes down on them, again and again. */
+	/** Circles over whoever hurt the herd and comes down on them, again and again: the young to bite, the mother to shriek. */
 	void fight(ServerLevel level, LivingEntity foe) {
+		if (untilShriek > 0) {
+			buildShriek(level, foe);
+			return;
+		}
 		untilTurn--;
 		if (!swooping) {
 			double angle = Mth.atan2(getZ() - foe.getZ(), getX() - foe.getX()) + around * 0.5;
@@ -205,20 +207,55 @@ public final class Drifter extends Phantom {
 			}
 			return;
 		}
+		if (mother && distanceToSqr(foe) < SHRIEK_FROM * SHRIEK_FROM && hasLineOfSight(foe)) {
+			untilShriek = SHRIEK_BUILDS;
+			playSound(SoundEvents.WARDEN_SONIC_CHARGE, 3, 1.3F);
+			return;
+		}
 		flyTo(foe.position().add(0, foe.getBbHeight() * 0.5, 0), mother ? 0.6 : 0.9, distanceToSqr(foe) < 64 ? 25 : mother ? 7 : 12);
-		boolean touching = getBoundingBox().inflate(0.3).intersects(foe.getBoundingBox());
+		boolean touching = !mother && getBoundingBox().inflate(0.3).intersects(foe.getBoundingBox());
 		if (touching && hasLineOfSight(foe)) {
 			doHurtTarget(level, foe);
 			if (!isSilent()) level.levelEvent(1039, blockPosition(), 0);
 		}
-		if (touching || untilTurn <= 0) {
-			swooping = false;
-			untilTurn = (mother ? 120 : 100) + random.nextInt(80);
+		if (touching || untilTurn <= 0) circleAgain();
+	}
+
+	/** Hangs facing them while it builds, so there is time to get behind something. */
+	private void buildShriek(ServerLevel level, LivingEntity foe) {
+		hang(position(), 0, foe.position());
+		if (--untilShriek > 0) return;
+		if (distanceToSqr(foe) < SHRIEK_REACH * SHRIEK_REACH && hasLineOfSight(foe)) shriek(level, foe);
+		circleAgain();
+	}
+
+	private void shriek(ServerLevel level, LivingEntity foe) {
+		Vec3 from = getEyePosition();
+		Vec3 to = foe.getEyePosition().subtract(from);
+		Vec3 way = to.normalize();
+		for (int i = 1; i < to.length(); i++) {
+			Vec3 at = from.add(way.scale(i));
+			level.sendParticles(ParticleTypes.SONIC_BOOM, at.x, at.y, at.z, 1, 0, 0, 0, 0);
 		}
+		playSound(SoundEvents.SCULK_SHRIEKER_SHRIEK, 3, 1.4F);
+		playSound(SoundEvents.WARDEN_SONIC_BOOM, 3, 1.2F);
+		if (!foe.hurtServer(level, level.damageSources().sonicBoom(this), SHRIEK_DAMAGE)) return;
+		double push = SHRIEK_THROW * (1 - foe.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+		foe.push(way.x * push, 0.3 * push, way.z * push);
+	}
+
+	private void circleAgain() {
+		swooping = false;
+		untilTurn = (mother ? 120 : 100) + random.nextInt(80);
+	}
+
+	boolean isBuildingShriek() {
+		return untilShriek > 0;
 	}
 
 	void calm() {
 		swooping = false;
+		untilShriek = 0;
 		untilTurn = 20 + random.nextInt(100);
 	}
 }

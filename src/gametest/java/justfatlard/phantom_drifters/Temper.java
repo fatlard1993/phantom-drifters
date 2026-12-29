@@ -5,6 +5,12 @@ import java.util.List;
 import java.util.Set;
 import justfatlard.pandorical.gametest.ServerSmoke;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -87,6 +93,81 @@ public class Temper {
 			Stage.clear(end, herd);
 			Stage.hold(end, at, 6, false);
 		});
+	}
+
+	/** The mother never bites: she stops short and shrieks, and armor is no help against it. */
+	@GameTest(maxTicks = 1200)
+	public void sheShrieks(GameTestHelper helper) {
+		ServerLevel end = Stage.end(helper);
+		Vec3 at = new Vec3(-6000, 180, 12000);
+		Stage.hold(end, at, 6, true);
+		Herd herd = Stage.herd(end, at, 0);
+		ServerPlayer player = Stage.player(helper, "armored", at.add(12, 0, 0));
+		helper.runAfterDelay(20, () -> {
+			player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.NETHERITE_HELMET));
+			player.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.NETHERITE_CHESTPLATE));
+			player.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.NETHERITE_LEGGINGS));
+			player.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.NETHERITE_BOOTS));
+			hit(end, herd.mother(), player, 1);
+		});
+		// The first blow, kept: the game forgets a source after two seconds.
+		DamageSource[] struck = {null};
+		double[] off = {0};
+		float[] lost = {0};
+		helper.onEachTick(() -> {
+			if (struck[0] != null || player.getLastDamageSource() == null) return;
+			struck[0] = player.getLastDamageSource();
+			off[0] = herd.mother().distanceTo(player);
+			lost[0] = player.getMaxHealth() - player.getHealth();
+		});
+		helper.succeedWhen(() -> {
+			helper.assertTrue(struck[0] != null, "she has not struck yet");
+			helper.assertTrue(struck[0].is(DamageTypes.SONIC_BOOM), "she struck with " + struck[0]);
+			helper.assertTrue(off[0] > 5, "she shrieked from " + off[0] + " blocks off");
+			helper.assertTrue(Math.abs(lost[0] - expected(end)) < 0.1, "in full netherite it took " + lost[0] + ", not " + expected(end));
+			ServerSmoke.leave(player);
+			Stage.clear(end, herd);
+			Stage.hold(end, at, 6, false);
+		});
+	}
+
+	/** Behind a wall by the time it has built, nobody is hurt. */
+	@GameTest(maxTicks = 1200)
+	public void aWallStopsTheShriek(GameTestHelper helper) {
+		ServerLevel end = Stage.end(helper);
+		Vec3 at = new Vec3(-6000, 180, -12000);
+		Stage.hold(end, at, 6, true);
+		Herd herd = Stage.herd(end, at, 0);
+		ServerPlayer player = Stage.player(helper, "sheltered", at.add(12, 0, 0));
+		AABB shell = player.getBoundingBox().inflate(1);
+		long[] building = {0};
+		boolean[] hurt = {false};
+		helper.runAfterDelay(20, () -> hit(end, herd.mother(), player, 1));
+		helper.onEachTick(() -> {
+			DamageSource source = player.getLastDamageSource();
+			hurt[0] |= source != null && source.is(DamageTypes.SONIC_BOOM);
+			if (building[0] > 0 || herd.mother() == null || !herd.mother().isBuildingShriek()) return;
+			building[0] = helper.getTick();
+			BlockPos.betweenClosedStream(shell).filter(p -> !new AABB(p).intersects(player.getBoundingBox()))
+				.forEach(p -> end.setBlockAndUpdate(p, Blocks.OBSIDIAN.defaultBlockState()));
+		});
+		helper.succeedWhen(() -> {
+			helper.assertTrue(building[0] > 0, "she never came to shriek");
+			helper.assertTrue(helper.getTick() > building[0] + Drifter.SHRIEK_BUILDS + 20, "it is still building");
+			helper.assertTrue(!hurt[0], "the shriek went through the wall");
+			BlockPos.betweenClosedStream(shell).forEach(p -> end.setBlockAndUpdate(p, Blocks.AIR.defaultBlockState()));
+			ServerSmoke.leave(player);
+			Stage.clear(end, herd);
+			Stage.hold(end, at, 6, false);
+		});
+	}
+
+	private static float expected(ServerLevel end) {
+		return switch (end.getDifficulty()) {
+			case EASY -> Math.min(Drifter.SHRIEK_DAMAGE / 2 + 1, Drifter.SHRIEK_DAMAGE);
+			case HARD -> Drifter.SHRIEK_DAMAGE * 1.5F;
+			default -> Drifter.SHRIEK_DAMAGE;
+		};
 	}
 
 	/** Getting well away ends it, and so does dying. */
