@@ -3,6 +3,9 @@
 		"Herds of phantoms drift through the outer End round one huge mother, and leave you be unless you hit one."
 	],
 	"versions": {
+		"1.0.2": [
+			"The mother phantom leaves a phantom scale when you kill her, and two scales make an elytra."
+		],
 		"1.0.1": [
 			"The mother phantom no longer rams you: she swoops in, hangs there while a shriek builds, and lets it go like a warden's, through armor but not through walls."
 		],
