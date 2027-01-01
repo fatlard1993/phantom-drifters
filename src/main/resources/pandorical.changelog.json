@@ -3,6 +3,9 @@
 		"Herds of phantoms drift through the outer End round one huge mother, and leave you be unless you hit one."
 	],
 	"versions": {
+		"1.0.3": [
+			"A herd choosing where to graze at the edge of loaded land no longer holds up the server."
+		],
 		"1.0.2": [
 			"The mother phantom leaves a phantom scale when you kill her, and two scales make an elytra."
 		],
