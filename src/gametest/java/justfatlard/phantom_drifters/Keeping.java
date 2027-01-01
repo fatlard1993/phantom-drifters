@@ -262,8 +262,11 @@ public class Keeping {
 		helper.succeed();
 	}
 
-	/** Hours beside land with nobody near, at several shores: nothing about the world itself may hurt them. */
-	@GameTest(maxTicks = 1000)
+	/**
+	 * Hours beside land with nobody near, at several shores: nothing about the world itself may hurt them. All in one tick,
+	 * and land is let go between ticks only, so it has an environment to itself: no other test's land is held beside it.
+	 */
+	@GameTest(maxTicks = 1000, environment = "phantom-drifters-gametest:by_itself")
 	public void comeToNoHarmAlone(GameTestHelper helper) {
 		ServerLevel end = Stage.end(helper);
 		for (int shore = 0; shore < (ServerSmoke.full() ? 8 : 1); shore++) {
