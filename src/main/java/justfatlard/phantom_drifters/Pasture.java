@@ -191,7 +191,9 @@ final class Pasture {
 	/** Void Veins hangs its ore in End stone the generator knows nothing of, never far from some ore. */
 	private static boolean byOre(ServerLevel level, BlockPos pos) {
 		for (BlockPos near : BlockPos.betweenClosed(pos.offset(-3, -3, -3), pos.offset(3, 3, 3))) {
-			if (level.hasChunkAt(near) && level.getBlockState(near).is(ConventionalBlockTags.ORES)) return true;
+			// Not hasChunkAt: it says yes of land still being made, and reading that stops the server until it is.
+			LevelChunk chunk = level.getChunkSource().getChunkNow(near.getX() >> 4, near.getZ() >> 4);
+			if (chunk != null && chunk.getBlockState(near).is(ConventionalBlockTags.ORES)) return true;
 		}
 		return false;
 	}

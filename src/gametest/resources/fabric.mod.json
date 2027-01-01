@@ -8,6 +8,7 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
+			"justfatlard.phantom_drifters.LandOnItsWay",
 			"justfatlard.phantom_drifters.Grazing",
 			"justfatlard.phantom_drifters.Temper",
 			"justfatlard.phantom_drifters.Keeping",
